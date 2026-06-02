@@ -1,9 +1,52 @@
+const WEBHOOK_PATTERN = /^https:\/\/(.*\.)?discord(app)?\.com\/api\/webhooks\//;
+const DISCORD_MAX_LENGTH = 2000;
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "copySelectedText",
     title: "選択範囲をコピー",
     contexts: ["selection"]
   });
+});
+
+// Forward copied text to a configured Discord webhook.
+// Routing the request through the service worker avoids cross-origin
+// restrictions that a content script would hit.
+function sendToDiscord(text) {
+  if (!text) return Promise.resolve(false);
+
+  return new Promise((resolve) => {
+    chrome.storage.sync.get(["discordEnabled", "discordWebhook"], (data) => {
+      if (data.discordEnabled !== true) return resolve(false);
+
+      const url = (data.discordWebhook || "").trim();
+      if (!url || !WEBHOOK_PATTERN.test(url)) return resolve(false);
+
+      let content = text;
+      if (content.length > DISCORD_MAX_LENGTH) {
+        content = content.slice(0, DISCORD_MAX_LENGTH - 1) + "…";
+      }
+
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content })
+      })
+        .then((res) => resolve(res.ok))
+        .catch((err) => {
+          console.error("Discord webhook send failed:", err);
+          resolve(false);
+        });
+    });
+  });
+}
+
+// Messages from the content script when text is auto-copied.
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message && message.type === "copiedText") {
+    sendToDiscord(message.text).then((sent) => sendResponse({ sent }));
+    return true; // keep the message channel open for the async response
+  }
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -28,7 +71,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
             setTimeout(() => notification.remove(), 2000);
           });
         }
+        return selection;
       }
+    }).then((results) => {
+      const selection = results && results[0] && results[0].result;
+      if (selection) sendToDiscord(selection);
     });
   }
 });

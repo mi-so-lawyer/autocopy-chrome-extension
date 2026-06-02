@@ -9,21 +9,37 @@ function showCopyPopup() {
     if (data.enabled === false) return;
 
     navigator.clipboard.writeText(selectedText).then(() => {
-      const notification = document.createElement("div");
-      notification.innerText = "✅ コピーしました";
-      notification.style.position = "fixed";
-      notification.style.bottom = "20px";
-      notification.style.right = "20px";
-      notification.style.background = "#4CAF50";
-      notification.style.color = "#fff";
-      notification.style.padding = "10px 20px";
-      notification.style.borderRadius = "10px";
-      notification.style.zIndex = 9999;
-      notification.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
-      document.body.appendChild(notification);
-      setTimeout(() => notification.remove(), 2000);
+      const notification = showNotification("✅ コピーしました");
+
+      // Forward the copied text to Discord if the integration is enabled.
+      chrome.runtime.sendMessage(
+        { type: "copiedText", text: selectedText },
+        (response) => {
+          if (chrome.runtime.lastError) return; // worker unavailable
+          if (response && response.sent) {
+            notification.innerText = "✅ コピー＆Discordに送信しました";
+          }
+        }
+      );
     });
   });
+}
+
+function showNotification(text) {
+  const notification = document.createElement("div");
+  notification.innerText = text;
+  notification.style.position = "fixed";
+  notification.style.bottom = "20px";
+  notification.style.right = "20px";
+  notification.style.background = "#4CAF50";
+  notification.style.color = "#fff";
+  notification.style.padding = "10px 20px";
+  notification.style.borderRadius = "10px";
+  notification.style.zIndex = 9999;
+  notification.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
+  document.body.appendChild(notification);
+  setTimeout(() => notification.remove(), 2000);
+  return notification;
 }
 
 function isInsideEditable(selection) {
