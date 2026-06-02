@@ -9,6 +9,8 @@ function showCopyPopup() {
     if (data.enabled === false) return;
 
     navigator.clipboard.writeText(selectedText).then(() => {
+      chrome.runtime.sendMessage({ type: "copiedText", text: selectedText });
+
       const notification = document.createElement("div");
       notification.innerText = "✅ コピーしました";
       notification.style.position = "fixed";

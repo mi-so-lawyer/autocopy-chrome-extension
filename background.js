@@ -6,6 +6,36 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+// Forward copied text to a configured Discord webhook.
+function sendToDiscord(text) {
+  if (!text) return;
+
+  chrome.storage.sync.get(["discordEnabled", "discordWebhook"], (data) => {
+    if (data.discordEnabled !== true) return;
+
+    const webhook = (data.discordWebhook || "").trim();
+    if (!webhook) return;
+
+    // Discord rejects empty content and caps messages at 2000 characters.
+    const content = text.length > 2000 ? text.slice(0, 1997) + "..." : text;
+
+    fetch(webhook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content })
+    }).catch((err) => {
+      console.error("Discord送信に失敗しました:", err);
+    });
+  });
+}
+
+// Messages from the content script after an auto-copy.
+chrome.runtime.onMessage.addListener((message) => {
+  if (message && message.type === "copiedText") {
+    sendToDiscord(message.text);
+  }
+});
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "copySelectedText") {
     chrome.scripting.executeScript({
@@ -28,7 +58,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
             setTimeout(() => notification.remove(), 2000);
           });
         }
+        return selection;
       }
+    }).then((results) => {
+      const selection = results && results[0] && results[0].result;
+      if (selection) sendToDiscord(selection);
     });
   }
 });

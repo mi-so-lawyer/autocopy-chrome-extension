@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Enhanced Auto Copy Extension",
   "version": "1.0",
-  "description": "Copy selected text outside editable areas with context menu, popup notification, and toggle settings.",
+  "description": "Copy selected text outside editable areas with context menu, popup notification, toggle settings, and optional Discord webhook forwarding.",
   "permissions": ["contextMenus", "storage", "clipboardWrite", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": {
