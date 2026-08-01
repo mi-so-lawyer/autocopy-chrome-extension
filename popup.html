@@ -3,14 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    body { font-family: sans-serif; margin: 10px; }
-    label { display: flex; align-items: center; gap: 10px; }
+    body { font-family: sans-serif; margin: 10px; width: 260px; }
+    label { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    #discordSettings { margin-top: 5px; }
+    #webhookUrl { width: 100%; box-sizing: border-box; padding: 5px; }
+    #saveWebhook { margin-top: 8px; padding: 5px 12px; }
+    #saveStatus { color: #4CAF50; font-size: 12px; margin-left: 8px; }
+    .hint { font-size: 11px; color: #666; margin-top: 5px; }
   </style>
 </head>
 <body>
   <label>
     <input type="checkbox" id="toggleCopy"> 自動コピーを有効にする
   </label>
+  <label>
+    <input type="checkbox" id="toggleDiscord"> Discordに送信する
+  </label>
+  <div id="discordSettings">
+    <input type="text" id="webhookUrl" placeholder="Discord Webhook URL">
+    <div>
+      <button id="saveWebhook">保存</button><span id="saveStatus"></span>
+    </div>
+    <div class="hint">DiscordのチャンネルからWebhook URLを取得して貼り付けてください。</div>
+  </div>
   <script src="popup.js"></script>
 </body>
 </html>

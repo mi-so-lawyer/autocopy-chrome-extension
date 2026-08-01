@@ -14,6 +14,18 @@ Auto Copy Chrome Extension 🚀
 
 ✅ Manifest V3対応：最新のChrome拡張機能仕様に準拠しています。
 
+✅ Discord送信：コピーしたテキストをDiscordのWebhookに自動送信できます（ON/OFF切り替え可能）。
+
+🔗 Discord送信の設定方法
+
+1. Discordで送信先チャンネルの「連携サービス」→「ウェブフック」からWebhook URLを作成・コピーします。
+
+2. 拡張機能のアイコンをクリックしてポップアップを開きます。
+
+3. Webhook URL欄に貼り付けて「保存」をクリックします。
+
+4. 「Discordに送信する」にチェックを入れると、コピーしたテキストがDiscordにも送信されます。
+
 🧩 インストール方法
 
 このリポジトリをクローンまたはZIPとしてダウンロードし、解凍します。

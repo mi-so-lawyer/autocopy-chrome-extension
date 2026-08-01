@@ -6,6 +6,32 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+function sendToDiscord(text) {
+  return new Promise((resolve) => {
+    chrome.storage.sync.get(["discordEnabled", "discordWebhookUrl"], (data) => {
+      if (data.discordEnabled !== true || !data.discordWebhookUrl) {
+        resolve(false);
+        return;
+      }
+      // Discordのメッセージ上限は2000文字
+      fetch(data.discordWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: text.slice(0, 2000) })
+      })
+        .then((res) => resolve(res.ok))
+        .catch(() => resolve(false));
+    });
+  });
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "sendToDiscord" && message.text) {
+    sendToDiscord(message.text).then((sent) => sendResponse({ sent }));
+    return true;
+  }
+});
+
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "copySelectedText") {
     chrome.scripting.executeScript({
@@ -28,6 +54,12 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
             setTimeout(() => notification.remove(), 2000);
           });
         }
+        return selection;
+      }
+    }).then((results) => {
+      const selection = results && results[0] && results[0].result;
+      if (selection) {
+        sendToDiscord(selection);
       }
     });
   }
