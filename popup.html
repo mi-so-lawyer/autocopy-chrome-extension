@@ -3,14 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    body { font-family: sans-serif; margin: 10px; }
-    label { display: flex; align-items: center; gap: 10px; }
+    body { font-family: sans-serif; margin: 10px; min-width: 260px; font-size: 13px; }
+    label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    h2 { font-size: 13px; margin: 12px 0 4px; }
+    #currentHost { font-weight: bold; word-break: break-all; }
+    ul { list-style: none; padding: 0; margin: 4px 0 0; }
+    li { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+    li span.host { flex: 1; word-break: break-all; }
+    li span.state { color: #666; }
+    button { font-size: 12px; cursor: pointer; }
+    .hint { color: #666; font-size: 11px; margin: 2px 0 0; }
   </style>
 </head>
 <body>
   <label>
-    <input type="checkbox" id="toggleCopy"> 自動コピーを有効にする
+    <input type="checkbox" id="toggleCopy"> 自動コピーを有効にする（全体）
   </label>
+
+  <h2>このサイト：<span id="currentHost">-</span></h2>
+  <label>
+    <input type="checkbox" id="toggleSite"> このサイトで自動コピーを有効にする
+  </label>
+  <p class="hint">サイト個別設定は全体設定より優先されます。</p>
+
+  <h2>サイト個別設定</h2>
+  <ul id="siteList"></ul>
+
   <script src="popup.js"></script>
 </body>
 </html>

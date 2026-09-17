@@ -1,8 +1,16 @@
+const DEFAULT_SITE_SETTINGS = { "discord.com": true };
+
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "copySelectedText",
     title: "選択範囲をコピー",
     contexts: ["selection"]
+  });
+
+  // サイト個別設定の初期値を投入（既存設定は上書きしない）
+  chrome.storage.sync.get("siteSettings", (data) => {
+    const merged = Object.assign({}, DEFAULT_SITE_SETTINGS, data.siteSettings || {});
+    chrome.storage.sync.set({ siteSettings: merged });
   });
 });
 

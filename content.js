@@ -1,3 +1,19 @@
+const DEFAULT_SITE_SETTINGS = { "discord.com": true };
+
+// hostname に対する有効/無効を判定する。
+// 優先順位: サイト個別設定（親ドメイン含む） > 全体設定（enabled）
+function isEnabledForHost(hostname, data) {
+  const siteSettings = Object.assign({}, DEFAULT_SITE_SETTINGS, data.siteSettings || {});
+  const parts = hostname.split(".");
+  for (let i = 0; i < parts.length - 1; i++) {
+    const candidate = parts.slice(i).join(".");
+    if (Object.prototype.hasOwnProperty.call(siteSettings, candidate)) {
+      return siteSettings[candidate] !== false;
+    }
+  }
+  return data.enabled !== false;
+}
+
 function showCopyPopup() {
   const selection = window.getSelection();
   if (!selection.rangeCount) return;
@@ -5,8 +21,8 @@ function showCopyPopup() {
   const selectedText = selection.toString().trim();
   if (!selectedText || isInsideEditable(selection)) return;
 
-  chrome.storage.sync.get("enabled", (data) => {
-    if (data.enabled === false) return;
+  chrome.storage.sync.get(["enabled", "siteSettings"], (data) => {
+    if (!isEnabledForHost(location.hostname, data)) return;
 
     navigator.clipboard.writeText(selectedText).then(() => {
       const notification = document.createElement("div");
@@ -18,8 +34,11 @@ function showCopyPopup() {
       notification.style.color = "#fff";
       notification.style.padding = "10px 20px";
       notification.style.borderRadius = "10px";
-      notification.style.zIndex = 9999;
+      notification.style.zIndex = 2147483647;
       notification.style.boxShadow = "0 2px 6px rgba(0,0,0,0.2)";
+      notification.style.fontFamily = "sans-serif";
+      notification.style.fontSize = "14px";
+      notification.style.pointerEvents = "none";
       document.body.appendChild(notification);
       setTimeout(() => notification.remove(), 2000);
     });
